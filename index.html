@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Shelter App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFEF9;
+    --bark: #3D2C1E;
+    --bark-light: #6B4F3A;
+    --moss: #4A6741;
+    --moss-light: #7A9E6F;
+    --terracotta: #C4622D;
+    --terracotta-light: #E8855A;
+    --sand: #D4B896;
+    --sand-light: #EDD9C0;
+    --sky: #4A7FA5;
+    --sky-light: #7EB3D4;
+    --blush: #D4756B;
+    --gold: #C8973A;
+    --gold-light: #E8B85A;
+    --surface: #F2EDE6;
+    --surface2: #E8E0D5;
+    --text-primary: #2C1F0F;
+    --text-secondary: #7A6650;
+    --text-muted: #A8937D;
+    --border: #DDD4C7;
+    --shadow: rgba(61,44,30,0.10);
+    --overdue: #C0392B;
+    --urgent: #D4880A;
+    --safe: #4A6741;
+    --tab-h: 72px;
+    --header-h: 64px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-primary);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    overflow: hidden;
+    height: 100vh;
+    position: relative;
+  }
+  h1,h2,h3,.serif { font-family:'DM Serif Display',serif; }
+
+  /* ─── APP SHELL ─── */
+  #app { width:100%; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+
+  /* ─── HEADER ─── */
+  .app-header {
+    height: var(--header-h);
+    background: var(--warm-white);
+    border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+  .header-greeting { }
+  .header-greeting h2 { font-family:'DM Serif Display',serif; font-size:20px; color:var(--bark); }
+  .header-greeting p { font-size:11px; color:var(--text-muted); margin-top:1px; }
+  .header-avatar {
+    width:38px; height:38px; border-radius:50%;
+    background: linear-gradient(135deg, var(--moss), var(--bark));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; font-weight:600; flex-shrink:0;
+  }
+
+  /* ─── TAB CONTENT ─── */
+  .tabs-content { flex:1; overflow:hidden; position:relative; }
+  .tab-panel { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; display:none; background:var(--cream); }
+  .tab-panel.active { display:block; }
+  .tab-panel::-webkit-scrollbar { display:none; }
+
+  /* ─── BOTTOM NAV ─── */
+  .bottom-nav {
+    height: var(--tab-h);
+    background: var(--warm-white);
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; background:none; border:none; cursor:pointer; padding:8px 0;
+    transition: all 0.2s;
+  }
+  .nav-btn .nav-icon { font-size:20px; transition:transform 0.2s; }
+  .nav-btn .nav-label { font-size:10px; font-weight:500; color:var(--text-muted); transition:color 0.2s; }
+  .nav-btn.active .nav-label { color:var(--moss); font-weight:700; }
+  .nav-btn.active .nav-icon { transform:scale(1.15); }
+  .nav-btn:active .nav-icon { transform:scale(0.9); }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-header {
+    padding: 20px 20px 10px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .section-header h3 { font-family:'DM Serif Display',serif; font-size:18px; color:var(--bark); }
+  .section-header .count-badge {
+    background:var(--surface); color:var(--text-secondary); font-size:11px;
+    font-weight:600; padding:3px 10px; border-radius:20px; border:1px solid var(--border);
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--warm-white);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    margin: 0 16px 12px;
+    overflow:hidden;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .card-inner { padding:16px; }
+
+  /* ─── PILLS ─── */
+  .pill {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600;
+  }
+  .pill-red { background:#FDE8E6; color:#C0392B; }
+  .pill-orange { background:#FEF3E2; color:#D4880A; }
+  .pill-green { background:#E8F4E8; color:#2D6A2D; }
+  .pill-blue { background:#E6F0F8; color:#2C6E9E; }
+  .pill-purple { background:#F0EAF8; color:#6B3FAA; }
+  .pill-bark { background:#EDE6DF; color:#6B4F3A; }
+  .pill-gray { background:#F0EDE8; color:#7A6650; }
+  .pill-teal { background:#E3F4F0; color:#2D7A6A; }
+
+  /* ─────────────────────────────────────────
+     HOME TAB
+  ───────────────────────────────────────── */
+  .stats-row {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:10px; margin:16px 16px 0;
+  }
+  .stat-card {
+    background:var(--warm-white); border-radius:14px;
+    border:1.5px solid var(--border); padding:12px 10px;
+    text-align:center; box-shadow:0 2px 6px var(--shadow);
+  }
+  .stat-card .stat-num { font-family:'DM Serif Display',serif; font-size:28px; color:var(--bark); line-height:1; }
+  .stat-card .stat-label { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:3px; }
+  .stat-card.red .stat-num { color:var(--overdue); }
+  .stat-card.green .stat-num { color:var(--safe); }
+
+  /* To-Do */
+  .todo-item {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:14px 16px; border-bottom:1px solid var(--border);
+    transition: opacity 0.3s, max-height 0.3s;
+    position:relative;
+  }
+  .todo-item:last-child { border-bottom:none; }
+  .todo-left-bar {
+    position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:2px 0 0 2px;
+  }
+  .todo-item.overdue .todo-left-bar { background:var(--overdue); }
+  .todo-item.urgent .todo-left-bar { background:var(--urgent); }
+  .todo-item.normal .todo-left-bar { background:var(--safe); }
+  .todo-check {
+    width:22px; height:22px; border-radius:50%; border:2px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; flex-shrink:0; margin-top:2px; transition:all 0.2s;
+    background:var(--warm-white);
+  }
+  .todo-check:active { transform:scale(0.85); }
+  .todo-check.checked { background:var(--moss); border-color:var(--moss); }
+  .todo-check.checked::after { content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+  .todo-body { flex:1; }
+  .todo-task { font-size:14px; font-weight:500; color:var(--text-primary); line-height:1.3; }
+  .todo-meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+  .todo-deadline { font-size:11px; color:var(--text-muted); margin-top:4px; }
+  .todo-item.overdue .todo-deadline { color:var(--overdue); font-weight:600; }
+  .todo-item.urgent .todo-deadline { color:var(--urgent); font-weight:600; }
+
+  /* Activity Feed */
+  .activity-scroll {
+    display:flex; gap:10px; padding:0 16px 16px;
+    overflow-x:auto; scroll-snap-type:x mandatory;
+  }
+  .activity-scroll::-webkit-scrollbar { display:none; }
+  .activity-card {
+    flex-shrink:0; width:150px; background:var(--warm-white);
+    border-radius:14px; border:1.5px solid var(--border);
+    padding:12px; scroll-snap-align:start;
+    box-shadow:0 2px 6px var(--shadow);
+  }
+  .activity-card .ac-emoji { font-size:22px; margin-bottom:6px; }
+  .activity-card .ac-name { font-size:13px; font-weight:600; color:var(--bark); }
+  .activity-card .ac-type { font-size:10px; color:var(--text-muted); margin-top:2px; }
+  .activity-card .ac-date { font-size:10px; color:var(--text-secondary); margin-top:6px; font-weight:500; }
+
+  /* ─────────────────────────────────────────
+     VACCINATIONS / PREVENTATIVES
+  ───────────────────────────────────────── */
+  .vax-animal-card { }
+  .vax-animal-header {
+    display:flex; align-items:center; gap:12px; padding:14px 16px;
+    cursor:pointer;
+  }
+  .vax-avatar {
+    width:44px; height:44px; border-radius:12px; font-size:22px;
+    background:var(--surface); display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .vax-name-block { flex:1; }
+  .vax-name { font-size:15px; font-weight:600; color:var(--bark); }
+  .vax-breed { font-size:11px; color:var(--text-muted); margin-top:1px; }
+  .vax-chevron { font-size:14px; color:var(--text-muted); transition:transform 0.2s; }
+  .vax-items { border-top:1px solid var(--border); }
+  .vax-item-row {
+    display:flex; align-items:center; gap:10px;
+    padding:11px 16px; border-bottom:1px solid var(--border);
+  }
+  .vax-item-row:last-child { border-bottom:none; }
+  .vax-item-info { flex:1; }
+  .vax-item-name { font-size:13px; font-weight:500; color:var(--text-primary); }
+  .vax-item-due { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .vax-item-due.overdue { color:var(--overdue); font-weight:600; }
+  .vax-item-due.urgent { color:var(--urgent); font-weight:600; }
+  .mark-done-btn {
+    background:var(--moss); color:#fff; border:none; border-radius:8px;
+    font-size:11px; font-weight:600; padding:5px 10px; cursor:pointer;
+    font-family:'DM Sans',sans-serif;
+  }
+  .mark-done-btn:active { transform:scale(0.93); }
+
+  /* ─────────────────────────────────────────
+     ADD ENTRY TAB
+  ───────────────────────────────────────── */
+  .add-mode-toggle {
+    display:flex; margin:16px; background:var(--surface); border-radius:12px; padding:4px;
+  }
+  .mode-btn {
+    flex:1; padding:9px; text-align:center; font-size:13px; font-weight:600;
+    border-radius:8px; border:none; background:transparent; color:var(--text-secondary);
+    cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif;
+  }
+  .mode-btn.active { background:var(--warm-white); color:var(--bark); box-shadow:0 2px 6px var(--shadow); }
+  .add-form { padding:0 16px 16px; }
+  .form-group { margin-bottom:16px; }
+  .form-label { font-size:12px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; display:block; }
+  .form-input, .form-select, .form-textarea {
+    width:100%; background:var(--warm-white); border:1.5px solid var(--border);
+    border-radius:10px; padding:11px 14px; font-size:14px; color:var(--text-primary);
+    font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.2s;
+    -webkit-appearance:none; appearance:none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--moss); }
+  .form-textarea { resize:none; height:80px; }
+  .form-select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6650' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+  .submit-btn {
+    width:100%; background:var(--bark); color:#fff; border:none; border-radius:12px;
+    padding:15px; font-size:15px; font-weight:700; cursor:pointer;
+    font-family:'DM Sans',sans-serif; margin-top:8px; transition:all 0.2s;
+  }
+  .submit-btn:active { transform:scale(0.97); background:var(--bark-light); }
+  .entry-type-grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:16px;
+  }
+  .entry-type-btn {
+    padding:10px 12px; border-radius:10px; border:1.5px solid var(--border);
+    background:var(--warm-white); font-size:12px; font-weight:600; color:var(--text-secondary);
+    cursor:pointer; text-align:left; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .entry-type-btn.selected { border-color:var(--moss); color:var(--moss); background:#EDF5EC; }
+  .entry-type-btn:active { transform:scale(0.96); }
+
+  /* ─────────────────────────────────────────
+     ANIMALS TAB
+  ───────────────────────────────────────── */
+  .search-bar {
+    margin:14px 16px 0; position:relative;
+  }
+  .search-bar input {
+    width:100%; background:var(--warm-white); border:1.5px solid var(--border);
+    border-radius:12px; padding:11px 14px 11px 40px; font-size:14px;
+    color:var(--text-primary); font-family:'DM Sans',sans-serif; outline:none;
+  }
+  .search-bar input:focus { border-color:var(--moss); }
+  .search-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted); }
+
+  /* Filter Panel Toggle */
+  .filter-toggle-btn {
+    margin:10px 16px 0;
+    display:flex; align-items:center; gap:8px;
+    background:var(--warm-white); border:1.5px solid var(--border);
+    border-radius:12px; padding:10px 14px; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+    color:var(--text-secondary); width:calc(100% - 32px);
+    transition:all 0.2s;
+  }
+  .filter-toggle-btn.has-filters { border-color:var(--moss); color:var(--moss); background:#EDF5EC; }
+  .filter-toggle-btn .filter-icon { font-size:15px; }
+  .filter-toggle-btn .active-count {
+    margin-left:auto; background:var(--moss); color:#fff;
+    font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px;
+  }
+
+  /* Filter Panel */
+  .filter-panel {
+    background:var(--warm-white); border:1.5px solid var(--border);
+    border-radius:14px; margin:10px 16px 0;
+    overflow:hidden; max-height:0; transition:max-height 0.35s ease;
+  }
+  .filter-panel.open { max-height:600px; }
+  .filter-panel-inner { padding:14px; }
+  .filter-section-label {
+    font-size:11px; font-weight:700; color:var(--text-muted);
+    text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; margin-top:12px;
+  }
+  .filter-section-label:first-child { margin-top:0; }
+  .filter-chips {
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .filter-chip {
+    padding:5px 12px; border-radius:20px; font-size:12px; font-weight:600;
+    border:1.5px solid var(--border); background:var(--surface);
+    color:var(--text-secondary); cursor:pointer; transition:all 0.15s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .filter-chip.selected { background:var(--bark); color:#fff; border-color:var(--bark); }
+  .filter-chip:active { transform:scale(0.92); }
+
+  /* Age range */
+  .age-range-row { display:flex; gap:8px; align-items:center; }
+  .age-range-row input {
+    flex:1; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:8px; padding:7px 10px; font-size:13px;
+    color:var(--text-primary); font-family:'DM Sans',sans-serif;
+    outline:none; text-align:center;
+  }
+  .age-range-row input:focus { border-color:var(--moss); }
+  .age-range-row span { font-size:12px; color:var(--text-muted); flex-shrink:0; }
+
+  /* Filter breed / location / color text inputs */
+  .filter-text-input {
+    width:100%; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:8px; padding:8px 12px; font-size:13px;
+    color:var(--text-primary); font-family:'DM Sans',sans-serif; outline:none;
+  }
+  .filter-text-input:focus { border-color:var(--moss); }
+
+  .filter-actions {
+    display:flex; gap:8px; margin-top:14px; padding-top:12px;
+    border-top:1px solid var(--border);
+  }
+  .filter-clear-btn {
+    flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--border);
+    background:transparent; font-size:13px; font-weight:600;
+    color:var(--text-secondary); cursor:pointer; font-family:'DM Sans',sans-serif;
+  }
+  .filter-apply-btn {
+    flex:2; padding:10px; border-radius:10px; border:none;
+    background:var(--bark); font-size:13px; font-weight:700;
+    color:#fff; cursor:pointer; font-family:'DM Sans',sans-serif;
+  }
+  .filter-apply-btn:active { transform:scale(0.97); }
+
+  /* Animals Grid */
+  .animals-grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+    padding:14px 16px 100px;
+  }
+  .animal-card {
+    background:var(--warm-white); border-radius:16px;
+    border:1.5px solid var(--border); overflow:hidden;
+    cursor:pointer; transition:transform 0.15s;
+    box-shadow:0 2px 8px var(--shadow);
+  }
+  .animal-card:active { transform:scale(0.96); }
+  .animal-card-photo {
+    width:100%; height:120px; background:var(--surface);
+    display:flex; align-items:center; justify-content:center;
+    font-size:44px; position:relative;
+  }
+  .animal-status-dot {
+    position:absolute; top:8px; right:8px;
+    width:10px; height:10px; border-radius:50%; border:2px solid #fff;
+  }
+  .dot-green { background:var(--moss); }
+  .dot-blue { background:var(--sky); }
+  .dot-red { background:var(--overdue); }
+  .dot-gray { background:var(--text-muted); }
+  .dot-teal { background:#2D9E8A; }
+  .dot-purple { background:#8A4FBF; }
+  .animal-card-body { padding:10px; }
+  .animal-card-name { font-size:14px; font-weight:700; color:var(--bark); }
+  .animal-card-breed { font-size:11px; color:var(--text-muted); margin-top:1px; }
+  .animal-card-age { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+  .no-results {
+    grid-column:span 2; text-align:center; padding:40px 20px;
+    color:var(--text-muted); font-size:14px;
+  }
+  .no-results .nr-emoji { font-size:36px; margin-bottom:10px; }
+
+  /* ─────────────────────────────────────────
+     MODALS / OVERLAYS
+  ───────────────────────────────────────── */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(44,31,15,0.55);
+    z-index:100; display:none; align-items:flex-end;
+    backdrop-filter:blur(3px);
+  }
+  .modal-overlay.open { display:flex; }
+  .modal-sheet {
+    width:100%; max-width:430px; margin:0 auto;
+    background:var(--cream); border-radius:24px 24px 0 0;
+    max-height:92vh; overflow-y:auto;
+    animation: slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1);
+  }
+  .modal-sheet::-webkit-scrollbar { display:none; }
+  @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 0; }
+  .modal-header { padding:16px 20px; border-bottom:1.5px solid var(--border); display:flex; align-items:center; gap:12px; }
+  .modal-header h3 { font-family:'DM Serif Display',serif; font-size:20px; color:var(--bark); flex:1; }
+  .modal-close {
+    width:32px; height:32px; border-radius:50%; background:var(--surface);
+    border:none; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:16px; color:var(--text-secondary);
+  }
+  .modal-body { padding:16px 20px 40px; }
+
+  /* Animal Profile Modal */
+  .profile-photo-area {
+    width:100%; height:180px; background:var(--surface);
+    border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:70px; margin-bottom:16px; position:relative;
+  }
+  .profile-status-pill { position:absolute; top:12px; right:12px; }
+  .profile-name { font-family:'DM Serif Display',serif; font-size:26px; color:var(--bark); }
+  .profile-subtitle { font-size:14px; color:var(--text-muted); margin-top:2px; }
+  .profile-grid {
+    display:grid; grid-template-columns:repeat(2,1fr);
+    gap:10px; margin:14px 0;
+  }
+  .profile-info-box {
+    background:var(--warm-white); border:1.5px solid var(--border);
+    border-radius:12px; padding:10px 12px;
+  }
+  .profile-info-label { font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; }
+  .profile-info-value { font-size:14px; font-weight:600; color:var(--text-primary); margin-top:2px; }
+  .profile-section-title { font-family:'DM Serif Display',serif; font-size:16px; color:var(--bark); margin:16px 0 8px; }
+  .history-entry {
+    background:var(--warm-white); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px; margin-bottom:8px;
+  }
+  .history-entry .he-date { font-size:11px; color:var(--text-muted); font-weight:600; }
+  .history-entry .he-text { font-size:13px; color:var(--text-primary); margin-top:3px; line-height:1.4; }
+  .history-entry .he-staff { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+
+  /* Vax History Modal */
+  .vax-hist-item {
+    background:var(--warm-white); border:1px solid var(--border);
+    border-radius:10px; padding:12px; margin-bottom:8px;
+  }
+  .vax-hist-name { font-size:14px; font-weight:700; color:var(--bark); }
+  .vax-hist-meta { font-size:12px; color:var(--text-muted); margin-top:4px; }
+  .vax-hist-next { font-size:12px; color:var(--moss); font-weight:600; margin-top:4px; }
+
+  /* ─────────────────────────────────────────
+     TOAST
+  ───────────────────────────────────────── */
+  .toast {
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--bark); color:#fff; padding:10px 20px; border-radius:20px;
+    font-size:13px; font-weight:600; z-index:200; opacity:0;
+    transition:all 0.3s; white-space:nowrap; pointer-events:none;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .spacer-bottom { height:24px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-greeting">
+      <h2>Good morning 👋</h2>
+      <p id="header-date"></p>
+    </div>
+    <div class="header-avatar">S</div>
+  </div>
+
+  <!-- TAB CONTENT -->
+  <div class="tabs-content">
+
+    <!-- ══════════════════════════════════
+         HOME TAB
+    ══════════════════════════════════ -->
+    <div class="tab-panel active" id="tab-home">
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card green">
+          <div class="stat-num">24</div>
+          <div class="stat-label">In Shelter</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-tasks">7</div>
+          <div class="stat-label">Tasks Today</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-num" id="stat-overdue">2</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+      </div>
+
+      <!-- To-Dos -->
+      <div class="section-header">
+        <h3>To-Dos</h3>
+        <span class="count-badge" id="todo-count">7 tasks</span>
+      </div>
+      <div class="card" style="margin-bottom:4px;">
+        <div id="todo-list">
+          <!-- Overdue -->
+          <div class="todo-item overdue" data-id="t1">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t1')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Rabies vaccination – Biscuit</div>
+              <div class="todo-meta">
+                <span class="pill pill-red">⚠ Overdue</span>
+                <span class="pill pill-bark">Vaccination</span>
+                <span class="pill pill-gray">Dr. Lena</span>
+              </div>
+              <div class="todo-deadline">Due: 28 Feb 2026</div>
+            </div>
+          </div>
+          <div class="todo-item overdue" data-id="t2">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t2')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Wound check – Mango (right paw)</div>
+              <div class="todo-meta">
+                <span class="pill pill-red">⚠ Overdue</span>
+                <span class="pill pill-bark">Medical</span>
+              </div>
+              <div class="todo-deadline">Due: 01 Mar 2026</div>
+            </div>
+          </div>
+          <!-- Urgent -->
+          <div class="todo-item urgent" data-id="t3">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t3')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Flea preventative – Coconut & Kaya</div>
+              <div class="todo-meta">
+                <span class="pill pill-orange">Soon</span>
+                <span class="pill pill-bark">Preventative</span>
+              </div>
+              <div class="todo-deadline">Due: 08 Mar 2026</div>
+            </div>
+          </div>
+          <div class="todo-item urgent" data-id="t4">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t4')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Vet appointment – Mochi</div>
+              <div class="todo-meta">
+                <span class="pill pill-orange">Soon</span>
+                <span class="pill pill-blue">Vet Appt</span>
+                <span class="pill pill-gray">Dr. Sam</span>
+              </div>
+              <div class="todo-deadline">Due: 10 Mar 2026</div>
+            </div>
+          </div>
+          <!-- Normal -->
+          <div class="todo-item normal" data-id="t5">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t5')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Update kennel cleaning roster</div>
+              <div class="todo-meta">
+                <span class="pill pill-green">On Track</span>
+                <span class="pill pill-gray">General</span>
+              </div>
+              <div class="todo-deadline">Due: 12 Mar 2026</div>
+            </div>
+          </div>
+          <div class="todo-item normal" data-id="t6">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t6')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Deworming – Waffles</div>
+              <div class="todo-meta">
+                <span class="pill pill-green">On Track</span>
+                <span class="pill pill-bark">Preventative</span>
+              </div>
+              <div class="todo-deadline">Due: 15 Mar 2026</div>
+            </div>
+          </div>
+          <div class="todo-item normal" data-id="t7">
+            <div class="todo-left-bar"></div>
+            <div class="todo-check" onclick="checkTodo(this,'t7')"></div>
+            <div class="todo-body">
+              <div class="todo-task">Observe Pepper – respiratory symptoms</div>
+              <div class="todo-meta">
+                <span class="pill pill-green">On Track</span>
+                <span class="pill pill-bark">Observation</span>
+                <span class="pill pill-gray">All staff</span>
+              </div>
+              <div class="todo-deadline">Due: 20 Mar 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="section-header">
+        <h3>Latest In/Out</h3>
+      </div>
+      <div class="activity-scroll">
+        <div class="activity-card">
+          <div class="ac-emoji">🐕</div>
+          <div class="ac-name">Boba</div>
+          <div class="ac-type">🆕 New Arrival</div>
+          <div class="ac-date">05 Mar 2026</div>
+        </div>
+        <div class="activity-card">
+          <div class="ac-emoji">🐈</div>
+          <div class="ac-name">Lychee</div>
+          <div class="ac-type">🏠 Adopted</div>
+          <div class="ac-date">04 Mar 2026</div>
+        </div>
+        <div class="activity-card">
+          <div class="ac-emoji">🐇</div>
+          <div class="ac-name">Dumpling</div>
+          <div class="ac-type">🆕 New Arrival</div>
+          <div class="ac-date">03 Mar 2026</div>
+        </div>
+        <div class="activity-card">
+          <div class="ac-emoji">🐕</div>
+          <div class="ac-name">Taro</div>
+          <div class="ac-type">🌈 Rainbow Bridge</div>
+          <div class="ac-date">02 Mar 2026</div>
+        </div>
+        <div class="activity-card">
+          <div class="ac-emoji">🐈</div>
+          <div class="ac-name">Sesame</div>
+          <div class="ac-type">✈ Cross Border</div>
+          <div class="ac-date">01 Mar 2026</div>
+        </div>
+      </div>
+      <div class="spacer-bottom"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         VACCINATIONS TAB
+    ══════════════════════════════════ -->
+    <div class="tab-panel" id="tab-vax">
+      <div class="section-header">
+        <h3>Vaccinations Due</h3>
+        <span class="count-badge">3 animals</span>
+      </div>
+
+      <div class="card">
+        <div class="vax-animal-header" onclick="toggleVaxExpand(this)">
+          <div class="vax-avatar">🐕</div>
+          <div class="vax-name-block">
+            <div class="vax-name">Biscuit</div>
+            <div class="vax-breed">Mixed Breed Dog · 3 yrs</div>
+          </div>
+          <span class="pill pill-red">Overdue</span>
+          <span class="vax-chevron">›</span>
+        </div>
+        <div class="vax-items" style="display:none;">
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">Rabies</div>
+              <div class="vax-item-due overdue">Due: 28 Feb 2026</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Marked done!')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div style="flex:1;padding-top:4px;">
+              <button style="background:none;border:none;color:var(--moss);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="openVaxHistory('Biscuit')">View Full History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vax-animal-header" onclick="toggleVaxExpand(this)">
+          <div class="vax-avatar">🐈</div>
+          <div class="vax-name-block">
+            <div class="vax-name">Mochi</div>
+            <div class="vax-breed">Domestic Short Hair · 1 yr</div>
+          </div>
+          <span class="pill pill-orange">7 days</span>
+          <span class="vax-chevron">›</span>
+        </div>
+        <div class="vax-items" style="display:none;">
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">FVRCP Booster</div>
+              <div class="vax-item-due urgent">Due: 10 Mar 2026</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Marked done!')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">FeLV</div>
+              <div class="vax-item-due urgent">Due: 12 Mar 2026</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Marked done!')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div style="flex:1;padding-top:4px;">
+              <button style="background:none;border:none;color:var(--moss);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="openVaxHistory('Mochi')">View Full History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vax-animal-header" onclick="toggleVaxExpand(this)">
+          <div class="vax-avatar">🐕</div>
+          <div class="vax-name-block">
+            <div class="vax-name">Pepper</div>
+            <div class="vax-breed">Beagle · 5 yrs</div>
+          </div>
+          <span class="pill pill-green">22 days</span>
+          <span class="vax-chevron">›</span>
+        </div>
+        <div class="vax-items" style="display:none;">
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">DHPP Annual</div>
+              <div class="vax-item-due">Due: 28 Mar 2026</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Marked done!')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div style="flex:1;padding-top:4px;">
+              <button style="background:none;border:none;color:var(--moss);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="openVaxHistory('Pepper')">View Full History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer-bottom"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PREVENTATIVES TAB
+    ══════════════════════════════════ -->
+    <div class="tab-panel" id="tab-prev">
+      <div class="section-header">
+        <h3>Preventatives Due</h3>
+        <span class="count-badge">3 animals</span>
+      </div>
+
+      <div class="card">
+        <div class="vax-animal-header" onclick="toggleVaxExpand(this)">
+          <div class="vax-avatar">🐕</div>
+          <div class="vax-name-block">
+            <div class="vax-name">Coconut</div>
+            <div class="vax-breed">Poodle · 2 yrs</div>
+          </div>
+          <span class="pill pill-orange">2 days</span>
+          <span class="vax-chevron">›</span>
+        </div>
+        <div class="vax-items" style="display:none;">
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">Flea & Tick (Frontline)</div>
+              <div class="vax-item-due urgent">Due: 08 Mar 2026 · Monthly</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Scheduled: 08 Apr 2026')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div style="flex:1;padding-top:4px;">
+              <button style="background:none;border:none;color:var(--moss);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="openVaxHistory('Coconut')">View Full History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vax-animal-header" onclick="toggleVaxExpand(this)">
+          <div class="vax-avatar">🐕</div>
+          <div class="vax-name-block">
+            <div class="vax-name">Kaya</div>
+            <div class="vax-breed">Golden Retriever · 4 yrs</div>
+          </div>
+          <span class="pill pill-orange">2 days</span>
+          <span class="vax-chevron">›</span>
+        </div>
+        <div class="vax-items" style="display:none;">
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">Flea & Tick (Frontline)</div>
+              <div class="vax-item-due urgent">Due: 08 Mar 2026 · Monthly</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Scheduled: 08 Apr 2026')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">Heartworm (Heartgard)</div>
+              <div class="vax-item-due">Due: 15 Mar 2026 · Monthly</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Scheduled: 15 Apr 2026')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div style="flex:1;padding-top:4px;">
+              <button style="background:none;border:none;color:var(--moss);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="openVaxHistory('Kaya')">View Full History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vax-animal-header" onclick="toggleVaxExpand(this)">
+          <div class="vax-avatar">🐕</div>
+          <div class="vax-name-block">
+            <div class="vax-name">Waffles</div>
+            <div class="vax-breed">Shih Tzu · 6 yrs</div>
+          </div>
+          <span class="pill pill-green">9 days</span>
+          <span class="vax-chevron">›</span>
+        </div>
+        <div class="vax-items" style="display:none;">
+          <div class="vax-item-row">
+            <div class="vax-item-info">
+              <div class="vax-item-name">Deworming (Drontal)</div>
+              <div class="vax-item-due">Due: 15 Mar 2026 · Quarterly</div>
+            </div>
+            <button class="mark-done-btn" onclick="showToast('Scheduled: 15 Jun 2026')">Done</button>
+          </div>
+          <div class="vax-item-row">
+            <div style="flex:1;padding-top:4px;">
+              <button style="background:none;border:none;color:var(--moss);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="openVaxHistory('Waffles')">View Full History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer-bottom"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADD ENTRY TAB
+    ══════════════════════════════════ -->
+    <div class="tab-panel" id="tab-add">
+      <div class="section-header">
+        <h3>Add Entry</h3>
+      </div>
+      <div class="add-mode-toggle">
+        <button class="mode-btn active" onclick="setAddMode('existing',this)">Existing Animal</button>
+        <button class="mode-btn" onclick="setAddMode('new',this)">New Animal Profile</button>
+      </div>
+
+      <!-- Existing Animal Form -->
+      <div id="form-existing" class="add-form">
+        <div class="form-group">
+          <label class="form-label">Select Animal</label>
+          <select class="form-select">
+            <option value="">Search or select animal…</option>
+            <option>Biscuit (Dog · Mixed Breed)</option>
+            <option>Mochi (Cat · DSH)</option>
+            <option>Coconut (Dog · Poodle)</option>
+            <option>Kaya (Dog · Golden Retriever)</option>
+            <option>Pepper (Dog · Beagle)</option>
+            <option>Waffles (Dog · Shih Tzu)</option>
+            <option>Mango (Cat · Tabby)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Entry Type</label>
+          <div class="entry-type-grid" id="entry-type-grid">
+            <button class="entry-type-btn" onclick="selectEntryType(this)">🧠 Behavioral</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">💉 Vaccination</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">🛡 Preventative</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">🏥 Medical</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">💩 Poop Log</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">🍽 Appetite</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">⚠️ Incident</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">🚫 Compatibility</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">✅ New To-Do</button>
+            <button class="entry-type-btn" onclick="selectEntryType(this)">📋 Status Change</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea class="form-textarea" placeholder="Enter details…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" value="2026-03-06">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Staff Member</label>
+          <input type="text" class="form-input" placeholder="Your name">
+        </div>
+        <button class="submit-btn" onclick="showToast('Entry saved!')">Save Entry</button>
+      </div>
+
+      <!-- New Animal Form -->
+      <div id="form-new" class="add-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-input" placeholder="Animal name">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="form-group">
+          <div>
+            <label class="form-label">Species</label>
+            <select class="form-select">
+              <option>Dog</option><option>Cat</option><option>Rabbit</option><option>Bird</option><option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Breed</label>
+            <input type="text" class="form-input" placeholder="Breed">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="form-group">
+          <div>
+            <label class="form-label">Sex</label>
+            <select class="form-select">
+              <option>Male</option><option>Female</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Age</label>
+            <input type="text" class="form-input" placeholder="e.g. 2 yrs">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="form-group">
+          <div>
+            <label class="form-label">Color</label>
+            <input type="text" class="form-input" placeholder="e.g. Brown">
+          </div>
+          <div>
+            <label class="form-label">Sterilised?</label>
+            <select class="form-select">
+              <option>Yes</option><option>No</option><option>Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="form-group">
+          <div>
+            <label class="form-label">Location</label>
+            <input type="text" class="form-input" placeholder="e.g. Block A">
+          </div>
+          <div>
+            <label class="form-label">Sub-location</label>
+            <input type="text" class="form-input" placeholder="e.g. Kennel 3">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Intake Date</label>
+          <input type="date" class="form-input" value="2026-03-06">
+        </div>
+        <div class="form-group">
+          <label class="form-label">History</label>
+          <textarea class="form-textarea" placeholder="Background, previous owners, rescue story…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Behavioral Notes</label>
+          <textarea class="form-textarea" placeholder="Temperament, triggers, social behaviour…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo Upload</label>
+          <div style="border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">
+            📷 Tap to upload photo
+          </div>
+        </div>
+        <button class="submit-btn" onclick="showToast('Profile created!')">Create Profile</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ANIMALS TAB
+    ══════════════════════════════════ -->
+    <div class="tab-panel" id="tab-animals">
+      <div class="section-header" style="padding-bottom:0;">
+        <h3>Animals</h3>
+        <span class="count-badge" id="animal-count">8 animals</span>
+      </div>
+
+      <!-- Search -->
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search by name, breed, colour…" oninput="filterAnimals()" id="animal-search">
+      </div>
+
+      <!-- Filter Toggle -->
+      <button class="filter-toggle-btn" id="filter-toggle-btn" onclick="toggleFilterPanel()">
+        <span class="filter-icon">⚙️</span>
+        <span>Filters</span>
+        <span class="active-count" id="filter-active-count" style="display:none;">0</span>
+      </button>
+
+      <!-- Filter Panel -->
+      <div class="filter-panel" id="filter-panel">
+        <div class="filter-panel-inner">
+
+          <!-- Status -->
+          <div class="filter-section-label">Status</div>
+          <div class="filter-chips" id="filter-status">
+            <div class="filter-chip" data-group="status" data-val="In Shelter" onclick="toggleChip(this)">In Shelter</div>
+            <div class="filter-chip" data-group="status" data-val="Adopted" onclick="toggleChip(this)">Adopted</div>
+            <div class="filter-chip" data-group="status" data-val="Cross Border" onclick="toggleChip(this)">Cross Border</div>
+            <div class="filter-chip" data-group="status" data-val="Foster" onclick="toggleChip(this)">Foster</div>
+            <div class="filter-chip" data-group="status" data-val="Rainbow Bridge" onclick="toggleChip(this)">Rainbow Bridge</div>
+          </div>
+
+          <!-- Location -->
+          <div class="filter-section-label">Location</div>
+          <input type="text" class="filter-text-input" id="filter-location" placeholder="e.g. Block A, Kennel 2…">
+
+          <!-- Vaccination Status -->
+          <div class="filter-section-label">Vaccination Status</div>
+          <div class="filter-chips" id="filter-vax-status">
+            <div class="filter-chip" data-group="vaxStatus" data-val="Full" onclick="toggleChip(this)">Full</div>
+            <div class="filter-chip" data-group="vaxStatus" data-val="Partial" onclick="toggleChip(this)">Partial</div>
+            <div class="filter-chip" data-group="vaxStatus" data-val="None" onclick="toggleChip(this)">None</div>
+          </div>
+
+          <!-- Species -->
+          <div class="filter-section-label">Species</div>
+          <div class="filter-chips" id="filter-species">
+            <div class="filter-chip" data-group="species" data-val="Dog" onclick="toggleChip(this)">🐕 Dog</div>
+            <div class="filter-chip" data-group="species" data-val="Cat" onclick="toggleChip(this)">🐈 Cat</div>
+            <div class="filter-chip" data-group="species" data-val="Other" onclick="toggleChip(this)">🐾 Other</div>
+          </div>
+
+          <!-- Sex -->
+          <div class="filter-section-label">Sex</div>
+          <div class="filter-chips" id="filter-sex">
+            <div class="filter-chip" data-group="sex" data-val="Male" onclick="toggleChip(this)">♂ Male</div>
+            <div class="filter-chip" data-group="sex" data-val="Female" onclick="toggleChip(this)">♀ Female</div>
+          </div>
+
+          <!-- Breed -->
+          <div class="filter-section-label">Breed</div>
+          <input type="text" class="filter-text-input" id="filter-breed" placeholder="e.g. Beagle, Tabby…">
+
+          <!-- Color -->
+          <div class="filter-section-label">Colour</div>
+          <input type="text" class="filter-text-input" id="filter-color" placeholder="e.g. Brown, Black & White…">
+
+          <!-- Age -->
+          <div class="filter-section-label">Age Range (years)</div>
+          <div class="age-range-row">
+            <input type="number" id="filter-age-min" placeholder="Min" min="0" max="30">
+            <span>to</span>
+            <input type="number" id="filter-age-max" placeholder="Max" min="0" max="30">
+            <span>yrs</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="filter-actions">
+            <button class="filter-clear-btn" onclick="clearFilters()">Clear All</button>
+            <button class="filter-apply-btn" onclick="applyFilters()">Apply Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animals Grid -->
+      <div class="animals-grid" id="animals-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </div><!-- /tabs-content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home',this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('vax',this)">
+      <span class="nav-icon">💉</span>
+      <span class="nav-label">Vaccines</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('prev',this)">
+      <span class="nav-icon">🛡</span>
+      <span class="nav-label">Preventatives</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('add',this)">
+      <span class="nav-icon">✏️</span>
+      <span class="nav-label">Add Entry</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('animals',this)">
+      <span class="nav-icon">🐾</span>
+      <span class="nav-label">Animals</span>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- Vax History Modal -->
+<div class="modal-overlay" id="modal-vax-history">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="vax-hist-animal-name">Vaccination History</h3>
+      <button class="modal-close" onclick="closeModal('modal-vax-history')">✕</button>
+    </div>
+    <div class="modal-body" id="vax-hist-body"></div>
+  </div>
+</div>
+
+<!-- Animal Profile Modal -->
+<div class="modal-overlay" id="modal-animal-profile">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>Animal Profile</h3>
+      <button class="modal-close" onclick="closeModal('modal-animal-profile')">✕</button>
+    </div>
+    <div class="modal-body" id="animal-profile-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── HELPERS ───────────────────────────────────
+function fmtDate(d) {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${dd} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+document.getElementById('header-date').textContent = fmtDate(new Date());
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ─── NAVIGATION ────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'animals') renderAnimals();
+}
+
+// ─── TO-DO LOGIC ───────────────────────────────
+let todoCount = 7, overdueCount = 2;
+function checkTodo(el, id) {
+  if (el.classList.contains('checked')) return;
+  el.classList.add('checked');
+  const item = el.closest('.todo-item');
+  item.style.opacity = '0';
+  item.style.maxHeight = '0';
+  item.style.overflow = 'hidden';
+  item.style.padding = '0';
+  item.style.margin = '0';
+  item.style.borderBottom = 'none';
+  setTimeout(() => item.remove(), 350);
+  todoCount--;
+  document.getElementById('todo-count').textContent = todoCount + ' tasks';
+  document.getElementById('stat-tasks').textContent = todoCount;
+  if (item.classList.contains('overdue')) { overdueCount--; document.getElementById('stat-overdue').textContent = overdueCount; }
+  showToast('Task completed ✓');
+}
+
+// ─── ADD ENTRY MODE ────────────────────────────
+function setAddMode(mode, btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('form-existing').style.display = mode === 'existing' ? 'block' : 'none';
+  document.getElementById('form-new').style.display = mode === 'new' ? 'block' : 'none';
+}
+function selectEntryType(btn) {
+  document.querySelectorAll('.entry-type-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ─── VAX EXPAND ────────────────────────────────
+function toggleVaxExpand(header) {
+  const items = header.nextElementSibling;
+  const chev = header.querySelector('.vax-chevron');
+  const isOpen = items.style.display !== 'none';
+  items.style.display = isOpen ? 'none' : 'block';
+  chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
+}
+
+// ─── MODALS ────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ─── VAX HISTORY ───────────────────────────────
+const vaxHistories = {
+  Biscuit: [
+    { name:'Rabies', date:'10 Jan 2025', next:'28 Feb 2026', staff:'Dr. Lena', status:'overdue' },
+    { name:'DHPP', date:'10 Jan 2025', next:'10 Jan 2026', staff:'Dr. Lena', status:'done' },
+  ],
+  Mochi: [
+    { name:'FVRCP Initial', date:'15 Jan 2026', next:'10 Mar 2026', staff:'Dr. Sam', status:'urgent' },
+    { name:'FeLV', date:'15 Jan 2026', next:'12 Mar 2026', staff:'Dr. Sam', status:'urgent' },
+  ],
+  Pepper: [
+    { name:'DHPP', date:'28 Mar 2025', next:'28 Mar 2026', staff:'Dr. Lena', status:'normal' },
+    { name:'Rabies', date:'28 Mar 2025', next:'28 Mar 2028', staff:'Dr. Lena', status:'done' },
+  ],
+  Coconut: [
+    { name:'DHPP', date:'08 Oct 2025', next:'08 Oct 2026', staff:'Dr. Sam', status:'done' },
+  ],
+  Kaya: [
+    { name:'DHPP', date:'01 Dec 2025', next:'01 Dec 2026', staff:'Dr. Lena', status:'done' },
+    { name:'Rabies', date:'01 Dec 2025', next:'01 Dec 2028', staff:'Dr. Lena', status:'done' },
+  ],
+  Waffles: [
+    { name:'DHPP', date:'15 Sep 2025', next:'15 Sep 2026', staff:'Dr. Sam', status:'done' },
+  ],
+};
+function openVaxHistory(name) {
+  document.getElementById('vax-hist-animal-name').textContent = name + ' – History';
+  const hist = vaxHistories[name] || [];
+  const body = document.getElementById('vax-hist-body');
+  body.innerHTML = hist.map(v => `
+    <div class="vax-hist-item">
+      <div class="vax-hist-name">${v.name}</div>
+      <div class="vax-hist-meta">Given: ${v.date} &nbsp;·&nbsp; ${v.staff}</div>
+      <div class="vax-hist-next" style="color:${v.status==='overdue'?'var(--overdue)':v.status==='urgent'?'var(--urgent)':'var(--safe)'}">
+        Next due: ${v.next}${v.status==='done'?' ✓':''}
+      </div>
+    </div>
+  `).join('');
+  openModal('modal-vax-history');
+}
+
+// ─── ANIMALS DATA ──────────────────────────────
+const animals = [
+  { id:1, name:'Biscuit',  emoji:'🐕', species:'Dog', breed:'Mixed Breed',   age:3,  ageStr:'3 yrs',  sex:'Male',   color:'Brown',            status:'In Shelter',    location:'Block A, Kennel 1', vaxStatus:'Partial',
+    sterilised:'Yes', intakeDate:'10 Jan 2025', behavioral:['Good with cats but reactive to large dogs – 05 Mar 2026 (Staff: Mei)'], medical:['Wound on right paw, monitoring – 01 Mar 2026 (Dr. Lena)'] },
+  { id:2, name:'Mochi',    emoji:'🐈', species:'Cat', breed:'DSH',           age:1,  ageStr:'1 yr',   sex:'Female', color:'Grey & White',     status:'In Shelter',    location:'Block B, Cat Room 2', vaxStatus:'Partial',
+    sterilised:'No',  intakeDate:'15 Jan 2026', behavioral:['Shy initially, warms up after 10 min – 20 Jan 2026 (Staff: Ravi)'], medical:[] },
+  { id:3, name:'Coconut',  emoji:'🐕', species:'Dog', breed:'Poodle',        age:2,  ageStr:'2 yrs',  sex:'Female', color:'White',            status:'In Shelter',    location:'Block A, Kennel 3', vaxStatus:'Full',
+    sterilised:'Yes', intakeDate:'08 Oct 2025', behavioral:['Friendly, loves to play – 01 Nov 2025 (Staff: Mei)'], medical:[] },
+  { id:4, name:'Kaya',     emoji:'🐕', species:'Dog', breed:'Golden Retriever', age:4, ageStr:'4 yrs', sex:'Male',  color:'Golden',           status:'Foster',        location:'External Foster', vaxStatus:'Full',
+    sterilised:'Yes', intakeDate:'01 Dec 2025', behavioral:['Gentle, great with kids – 10 Dec 2025 (Staff: Ravi)'], medical:[] },
+  { id:5, name:'Pepper',   emoji:'🐕', species:'Dog', breed:'Beagle',        age:5,  ageStr:'5 yrs',  sex:'Female', color:'Tri-colour',       status:'In Shelter',    location:'Block A, Kennel 5', vaxStatus:'Full',
+    sterilised:'Yes', intakeDate:'28 Mar 2025', behavioral:['Under observation – respiratory – 05 Mar 2026 (Staff: All)'], medical:['Sneezing and slight nasal discharge – 03 Mar 2026 (Dr. Sam)'] },
+  { id:6, name:'Waffles',  emoji:'🐕', species:'Dog', breed:'Shih Tzu',     age:6,  ageStr:'6 yrs',  sex:'Male',   color:'Black & White',    status:'Adopted',       location:'Adopted', vaxStatus:'Full',
+    sterilised:'Yes', intakeDate:'15 Sep 2025', behavioral:['Calm, house-trained – 20 Sep 2025 (Staff: Mei)'], medical:[] },
+  { id:7, name:'Mango',    emoji:'🐈', species:'Cat', breed:'Tabby',         age:2,  ageStr:'2 yrs',  sex:'Female', color:'Orange',           status:'In Shelter',    location:'Block B, Cat Room 1', vaxStatus:'Partial',
+    sterilised:'No',  intakeDate:'20 Feb 2026', behavioral:['Independent, dislikes loud noises – 25 Feb 2026 (Staff: Ravi)'], medical:['Wound on right paw – 01 Mar 2026 (Dr. Lena)'] },
+  { id:8, name:'Boba',     emoji:'🐕', species:'Dog', breed:'Labrador Mix',  age:1,  ageStr:'1 yr',   sex:'Male',   color:'Black',            status:'In Shelter',    location:'Block A, Kennel 2', vaxStatus:'None',
+    sterilised:'No',  intakeDate:'05 Mar 2026', behavioral:[], medical:[] },
+  { id:9, name:'Dumpling', emoji:'🐇', species:'Other', breed:'Rabbit',      age:1,  ageStr:'1 yr',   sex:'Female', color:'White & Grey',     status:'In Shelter',    location:'Block C, Rabbit Room', vaxStatus:'None',
+    sterilised:'No',  intakeDate:'03 Mar 2026', behavioral:[], medical:[] },
+  { id:10, name:'Taro',    emoji:'🐕', species:'Dog', breed:'Mixed Breed',   age:10, ageStr:'10 yrs', sex:'Male',   color:'Brown & White',    status:'Rainbow Bridge', location:'—', vaxStatus:'Full',
+    sterilised:'Yes', intakeDate:'01 Jun 2020', behavioral:['Sweet old man – 01 Jan 2026 (Staff: Mei)'], medical:['Kidney failure – 02 Mar 2026 (Dr. Sam)'] },
+  { id:11, name:'Sesame',  emoji:'🐈', species:'Cat', breed:'Persian',       age:3,  ageStr:'3 yrs',  sex:'Female', color:'Cream',            status:'Cross Border',  location:'—', vaxStatus:'Full',
+    sterilised:'Yes', intakeDate:'10 Oct 2025', behavioral:['Gentle, loves cuddles – 12 Oct 2025 (Staff: Ravi)'], medical:[] },
+];
+
+// ─── FILTER STATE ──────────────────────────────
+let activeFilters = {
+  status: [],
+  species: [],
+  sex: [],
+  vaxStatus: [],
+  location: '',
+  breed: '',
+  color: '',
+  ageMin: '',
+  ageMax: '',
+};
+let filterPanelOpen = false;
+
+function toggleFilterPanel() {
+  filterPanelOpen = !filterPanelOpen;
+  document.getElementById('filter-panel').classList.toggle('open', filterPanelOpen);
+}
+
+function toggleChip(chip) {
+  chip.classList.toggle('selected');
+  updateActiveFilterCount();
+}
+
+function updateActiveFilterCount() {
+  const selectedChips = document.querySelectorAll('.filter-chip.selected').length;
+  const loc = document.getElementById('filter-location').value.trim();
+  const br  = document.getElementById('filter-breed').value.trim();
+  const col = document.getElementById('filter-color').value.trim();
+  const ageMin = document.getElementById('filter-age-min').value.trim();
+  const ageMax = document.getElementById('filter-age-max').value.trim();
+  const total = selectedChips + (loc ? 1 : 0) + (br ? 1 : 0) + (col ? 1 : 0) + (ageMin||ageMax ? 1 : 0);
+  const countEl = document.getElementById('filter-active-count');
+  const btn = document.getElementById('filter-toggle-btn');
+  countEl.textContent = total;
+  countEl.style.display = total > 0 ? 'inline-block' : 'none';
+  btn.classList.toggle('has-filters', total > 0);
+}
+
+function applyFilters() {
+  activeFilters.status    = [...document.querySelectorAll('[data-group="status"].selected')].map(c => c.dataset.val);
+  activeFilters.species   = [...document.querySelectorAll('[data-group="species"].selected')].map(c => c.dataset.val);
+  activeFilters.sex       = [...document.querySelectorAll('[data-group="sex"].selected')].map(c => c.dataset.val);
+  activeFilters.vaxStatus = [...document.querySelectorAll('[data-group="vaxStatus"].selected')].map(c => c.dataset.val);
+  activeFilters.location  = document.getElementById('filter-location').value.trim().toLowerCase();
+  activeFilters.breed     = document.getElementById('filter-breed').value.trim().toLowerCase();
+  activeFilters.color     = document.getElementById('filter-color').value.trim().toLowerCase();
+  activeFilters.ageMin    = document.getElementById('filter-age-min').value.trim();
+  activeFilters.ageMax    = document.getElementById('filter-age-max').value.trim();
+  filterPanelOpen = false;
+  document.getElementById('filter-panel').classList.remove('open');
+  updateActiveFilterCount();
+  renderAnimals();
+}
+
+function clearFilters() {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('filter-location').value = '';
+  document.getElementById('filter-breed').value = '';
+  document.getElementById('filter-color').value = '';
+  document.getElementById('filter-age-min').value = '';
+  document.getElementById('filter-age-max').value = '';
+  activeFilters = { status:[], species:[], sex:[], vaxStatus:[], location:'', breed:'', color:'', ageMin:'', ageMax:'' };
+  updateActiveFilterCount();
+  renderAnimals();
+}
+
+// ─── ANIMALS RENDER ────────────────────────────
+function filterAnimals() { renderAnimals(); }
+
+function getStatusDotClass(status) {
+  return { 'In Shelter':'dot-green', 'Adopted':'dot-blue', 'Rainbow Bridge':'dot-red', 'Foster':'dot-teal', 'Cross Border':'dot-purple' }[status] || 'dot-gray';
+}
+function getVaxPill(vs) {
+  const map = { Full:'<span class="pill pill-green" style="font-size:10px;">💉 Full</span>', Partial:'<span class="pill pill-orange" style="font-size:10px;">💉 Partial</span>', None:'<span class="pill pill-red" style="font-size:10px;">💉 None</span>' };
+  return map[vs] || '';
+}
+
+function renderAnimals() {
+  const search = (document.getElementById('animal-search').value || '').toLowerCase();
+  const f = activeFilters;
+
+  const filtered = animals.filter(a => {
+    // Search
+    if (search && !`${a.name} ${a.breed} ${a.color} ${a.species}`.toLowerCase().includes(search)) return false;
+    // Status
+    if (f.status.length && !f.status.includes(a.status)) return false;
+    // Species
+    if (f.species.length && !f.species.includes(a.species)) return false;
+    // Sex
+    if (f.sex.length && !f.sex.includes(a.sex)) return false;
+    // Vax status
+    if (f.vaxStatus.length && !f.vaxStatus.includes(a.vaxStatus)) return false;
+    // Location (partial match)
+    if (f.location && !a.location.toLowerCase().includes(f.location)) return false;
+    // Breed (partial match)
+    if (f.breed && !a.breed.toLowerCase().includes(f.breed)) return false;
+    // Color (partial match)
+    if (f.color && !a.color.toLowerCase().includes(f.color)) return false;
+    // Age range
+    if (f.ageMin !== '' && a.age < parseInt(f.ageMin)) return false;
+    if (f.ageMax !== '' && a.age > parseInt(f.ageMax)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('animals-grid');
+  document.getElementById('animal-count').textContent = `${filtered.length} animal${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="no-results"><div class="nr-emoji">🔍</div>No animals match your filters.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(a => `
+    <div class="animal-card" onclick="openAnimalProfile(${a.id})">
+      <div class="animal-card-photo">
+        ${a.emoji}
+        <div class="animal-status-dot ${getStatusDotClass(a.status)}"></div>
+      </div>
+      <div class="animal-card-body">
+        <div class="animal-card-name">${a.name}</div>
+        <div class="animal-card-breed">${a.species} · ${a.breed}</div>
+        <div class="animal-card-age">${a.ageStr} · ${a.sex}</div>
+        <div style="margin-top:5px;">${getVaxPill(a.vaxStatus)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── ANIMAL PROFILE ────────────────────────────
+function getStatusPill(status) {
+  const map = {
+    'In Shelter':    '<span class="pill pill-green">🏠 In Shelter</span>',
+    'Adopted':       '<span class="pill pill-blue">🏡 Adopted</span>',
+    'Rainbow Bridge':'<span class="pill pill-red">🌈 Rainbow Bridge</span>',
+    'Foster':        '<span class="pill pill-teal">🤝 Foster</span>',
+    'Cross Border':  '<span class="pill pill-purple">✈ Cross Border</span>',
+  };
+  return map[status] || `<span class="pill pill-gray">${status}</span>`;
+}
+
+function openAnimalProfile(id) {
+  const a = animals.find(x => x.id === id);
+  if (!a) return;
+  const body = document.getElementById('animal-profile-body');
+  const behavNotes = a.behavioral.length ? a.behavioral.map(n => `<div class="history-entry"><div class="he-text">${n}</div></div>`).join('') : '<p style="color:var(--text-muted);font-size:13px;">No behavioral notes yet.</p>';
+  const medNotes   = a.medical.length   ? a.medical.map(n => `<div class="history-entry"><div class="he-text">${n}</div></div>`).join('') : '<p style="color:var(--text-muted);font-size:13px;">No medical notes yet.</p>';
+  const vaxHist    = (vaxHistories[a.name] || []).map(v => `<div class="history-entry"><div class="he-date">${v.name}</div><div class="he-text">Given: ${v.date}</div><div class="he-staff">Next: ${v.next} · ${v.staff}</div></div>`).join('') || '<p style="color:var(--text-muted);font-size:13px;">No vaccination records.</p>';
+
+  body.innerHTML = `
+    <div class="profile-photo-area">
+      ${a.emoji}
+      <div class="profile-status-pill">${getStatusPill(a.status)}</div>
+    </div>
+    <div class="profile-name">${a.name}</div>
+    <div class="profile-subtitle">${a.species} · ${a.breed}</div>
+    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+      ${getVaxPill(a.vaxStatus)}
+    </div>
+    <div class="profile-grid">
+      <div class="profile-info-box"><div class="profile-info-label">Age</div><div class="profile-info-value">${a.ageStr}</div></div>
+      <div class="profile-info-box"><div class="profile-info-label">Sex</div><div class="profile-info-value">${a.sex}</div></div>
+      <div class="profile-info-box"><div class="profile-info-label">Colour</div><div class="profile-info-value">${a.color}</div></div>
+      <div class="profile-info-box"><div class="profile-info-label">Sterilised</div><div class="profile-info-value">${a.sterilised}</div></div>
+      <div class="profile-info-box" style="grid-column:span 2;"><div class="profile-info-label">Location</div><div class="profile-info-value">${a.location}</div></div>
+      <div class="profile-info-box" style="grid-column:span 2;"><div class="profile-info-label">Intake Date</div><div class="profile-info-value">${a.intakeDate}</div></div>
+    </div>
+    <div class="profile-section-title">Behavioural Notes</div>
+    ${behavNotes}
+    <div class="profile-section-title">Medical Notes</div>
+    ${medNotes}
+    <div class="profile-section-title">Vaccination History</div>
+    ${vaxHist}
+  `;
+  openModal('modal-animal-profile');
+}
+
+// ─── INIT ──────────────────────────────────────
+renderAnimals();
+</script>
+</body>
+</html>
